@@ -1,15 +1,15 @@
 'use client';
 
-import { useState, useRef, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Button } from './ui/button';
 import { Progress } from './ui/progress';
 import { Wallet, User, LogOut, Edit3 } from 'lucide-react';
 import { Avatar, AvatarFallback } from './ui/avatar';
 
-import Link from 'next/link';
-
-import { useAccount, useDisconnect } from 'wagmi';
-import { useConnectModal } from '@rainbow-me/rainbowkit';
+const omcolorfulLogo = "../../assets/84a24289559735068ca68f34c3def0beeb5b1abf.png";
+const cronosHeroImage = "../../assets/860e6998d05ec8fd619113f875b524792505766d.png";
+const colorfulLogo = "../../assets/d6450e794570a5f953f2dca9524076030534defc.png";
+const cronosChain = "../../assets/7f67fde5cefc99c7275ba648b9f2dec7399979cc.png";
 
 import {
   DropdownMenu,
@@ -21,17 +21,13 @@ import {
 } from './ui/dropdown-menu';
 import { UsernameChangeModal } from './UsernameChangeModal';
 
-const omcolorfulLogo = "../../assets/84a24289559735068ca68f34c3def0beeb5b1abf.png";
-const cronosHeroImage = "../../assets/860e6998d05ec8fd619113f875b524792505766d.png"; // used below
-const colorfulLogo = "../../assets/d6450e794570a5f953f2dca9524076030534defc.png";
-
-type Accent =
-  | 'purple' | 'blue' | 'cyan' | 'emerald' | 'yellow' | 'orange' | 'red' | 'pink';
+import { useAccount, useDisconnect } from 'wagmi';
+import { useConnectModal } from '@rainbow-me/rainbowkit';
 
 interface HeaderProps {
   onMenuToggle: () => void;
   currency?: string;
-  accentColor?: Accent;
+  accentColor?: 'purple' | 'blue' | 'cyan' | 'emerald' | 'yellow' | 'orange' | 'red' | 'pink';
   onWalletConnectionChange?: (connected: boolean) => void;
   smartChain?: string;
   onNavigateToSettings?: () => void;
@@ -45,94 +41,48 @@ export function Header({
   smartChain = 'cronos',
   onNavigateToSettings,
 }: HeaderProps) {
-  // wagmi / rainbowkit state
+
+  // ✅ Real wallet state from wagmi (no local mocks)
   const { address, isConnected } = useAccount();
   const { disconnect } = useDisconnect();
   const { openConnectModal } = useConnectModal();
 
-  // mount guard to prevent SSR/CSR mismatch
+  // ✅ Mount guard to avoid hydration mismatch for wallet UI
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
 
-  // UI state
+  // Username UX (unchanged)
   const [username, setUsername] = useState('Player');
   const [hasUsedFreeChange, setHasUsedFreeChange] = useState(false);
-  const [isLongPressing, setIsLongPressing] = useState(false);
-  const [longPressProgress, setLongPressProgress] = useState(0);
   const [showUsernameModal, setShowUsernameModal] = useState(false);
 
-  const longPressTimerRef = useRef<NodeJS.Timeout | null>(null);
-  const progressIntervalRef = useRef<NodeJS.Timeout | null>(null);
-  const longPressStartTimeRef = useRef<number>(0);
-
-  // notify parent when connection changes
+  // Notify parent on connect/disconnect (preserved)
   useEffect(() => {
     onWalletConnectionChange?.(isConnected);
   }, [isConnected, onWalletConnectionChange]);
-
-  // Long-press username logic
-  const startLongPress = () => {
-    if (!isConnected) return;
-    longPressStartTimeRef.current = Date.now();
-    setIsLongPressing(true);
-    setLongPressProgress(0);
-
-    progressIntervalRef.current = setInterval(() => {
-      const elapsed = Date.now() - longPressStartTimeRef.current;
-      setLongPressProgress(Math.min((elapsed / 3000) * 100, 100));
-    }, 50);
-
-    longPressTimerRef.current = setTimeout(() => {
-      completeLongPress();
-    }, 3000);
-  };
-
-  const stopLongPress = () => {
-    if (longPressTimerRef.current) clearTimeout(longPressTimerRef.current);
-    if (progressIntervalRef.current) clearInterval(progressIntervalRef.current);
-    longPressTimerRef.current = null;
-    progressIntervalRef.current = null;
-    setIsLongPressing(false);
-    setLongPressProgress(0);
-  };
-
-  const completeLongPress = () => {
-    stopLongPress();
-    setShowUsernameModal(true);
-  };
 
   const handleUsernameChange = (newUsername: string, isFirstChange: boolean) => {
     setUsername(newUsername);
     if (isFirstChange) setHasUsedFreeChange(true);
   };
 
-  // cleanup on unmount
-  useEffect(() => {
-    return () => {
-      if (longPressTimerRef.current) clearTimeout(longPressTimerRef.current);
-      if (progressIntervalRef.current) clearInterval(progressIntervalRef.current);
-    };
-  }, []);
-
-  // Avoid hydration mismatch
   if (!mounted) return null;
 
-  const shortAddr =
-    address ? `${address.slice(0, 6)}...${address.slice(-4)}` : '';
+  const shortAddr = address ? `${address.slice(0, 2)}...${address.slice(-4)}` : '';
 
   return (
     <header className="fixed top-0 left-0 right-0 z-50 glass-nav">
-      <div className="container mx-auto px-6 py-4 flex items-center justify-between">
-        <div className="flex items-center space-x-3">
+      <div className="container mx-auto px-3 py-2 sm:px-6 sm:py-4 flex items-center justify-between">
+        <div className="flex items-center space-x-2 sm:space-x-3">
           <button
             onClick={onMenuToggle}
-            className={`w-12 h-12 rounded-xl flex items-center justify-center pulse-rainbow logo-futuristic-hover transition-all duration-200 cursor-pointer overflow-hidden glass-card-${accentColor} active:scale-95`}
+            className={`w-8 h-8 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center pulse-rainbow logo-futuristic-hover transition-all duration-200 cursor-pointer overflow-hidden glass-card-${accentColor} active:scale-95`}
             aria-label="Toggle menu"
           >
             <img
               src={omcolorfulLogo}
               alt="Omcolorful Pulse Logo"
-              className="w-12 h-12 object-cover"
+              className="w-8 h-8 sm:w-12 sm:h-12 object-cover"
             />
           </button>
           <div className="hidden sm:block">
@@ -141,86 +91,54 @@ export function Header({
           </div>
         </div>
 
-        <div className="flex items-center space-x-4">
+        <div className="flex items-center space-x-2 sm:space-x-4">
           {!isConnected ? (
             <Button
-              onClick={() => openConnectModal?.()}
-              className={`btn-${accentColor} btn-glass text-white shadow-lg hover:shadow-xl transition-all duration-300`}
+              onClick={() => openConnectModal?.()}  // ⬅️ opens RainbowKit modal
+              className={`btn-${accentColor} btn-glass text-white shadow-lg hover:shadow-xl transition-all duration-300 text-xs sm:text-sm px-2 sm:px-4 py-1 sm:py-2`}
             >
-              <Wallet className="w-4 h-4 mr-2" />
-              Connect Wallet
+              <Wallet className="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-2" />
+              <span className="hidden sm:inline">Connect Wallet</span>
+              <span className="sm:hidden">Connect</span>
             </Button>
           ) : (
-            <div className="flex items-center space-x-3">
-              {/* Username pill with long-press rename */}
-              <div className="relative group">
-                <div
-                  className="relative cursor-pointer"
-                  onMouseDown={startLongPress}
-                  onMouseUp={stopLongPress}
-                  onMouseLeave={stopLongPress}
-                  onTouchStart={startLongPress}
-                  onTouchEnd={stopLongPress}
-                >
-                  <div className={`glass-card glass-card-${accentColor} px-3 py-2 rounded-lg transition-all duration-200`}>
-                    <div className="flex items-center space-x-2">
-                      <Avatar className="w-6 h-6">
-                        <AvatarFallback className={`bg-gradient-to-br from-${accentColor}-500 to-${accentColor}-600 text-white text-xs`}>
-                          {username.slice(0, 2).toUpperCase()}
-                        </AvatarFallback>
-                      </Avatar>
-                      <div className="flex flex-col">
-                        <span className="text-sm font-medium text-theme-primary">{username}</span>
-                        <span className="text-xs text-theme-muted">{shortAddr}</span>
-                      </div>
-                      <Edit3 className="w-3 h-3 text-theme-muted opacity-0 group-hover:opacity-100 transition-opacity" />
-                    </div>
-                  </div>
-
-                  {isLongPressing && (
-                    <div className="absolute inset-x-0 bottom-0 h-1 bg-gray-700 rounded-b-lg overflow-hidden">
-                      <div
-                        className={`h-full bg-gradient-to-r from-${accentColor}-400 to-${accentColor}-600 transition-all duration-75 ease-out`}
-                        style={{ width: `${longPressProgress}%` }}
-                      />
-                    </div>
-                  )}
-                </div>
-
-                {!isLongPressing && (
-                  <div className="absolute -bottom-8 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity duration-200 z-10 pointer-events-none">
-                    <div className="glass-card text-theme-muted text-xs px-2 py-1 rounded whitespace-nowrap">
-                      Hold to change name
-                    </div>
-                  </div>
-                )}
-                {isLongPressing && (
-                  <div className="absolute -bottom-8 left-1/2 -translate-x-1/2 z-10 pointer-events-none">
-                    <div className={`glass-card bg-${accentColor}-600/80 text-white text-xs px-2 py-1 rounded whitespace-nowrap`}>
-                      Hold to change name... {Math.round(longPressProgress)}%
-                    </div>
-                  </div>
-                )}
+            <div className="flex items-center space-x-2 sm:space-x-3">
+              {/* Wallet Address Display (kept style) */}
+              <div className={`glass-card glass-card-${accentColor} px-2 py-1 sm:px-3 sm:py-2 rounded-lg transition-all duration-200`}>
+                <span className="text-xs sm:text-sm font-medium text-rainbow-gradient">
+                  {shortAddr || '0x0000'}
+                </span>
               </div>
 
-              {/* Wallet dropdown */}
+              {/* Wallet Dropdown (Disconnect wired) */}
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button
                     variant="ghost"
                     size="sm"
-                    className={`glass-card glass-card-${accentColor} h-10 w-10 p-0 text-theme-secondary`}
+                    className={`glass-card glass-card-${accentColor} h-8 w-8 sm:h-10 sm:w-10 p-0 text-theme-secondary`}
                   >
-                    <User className="w-4 h-4" />
+                    <User className="w-3 h-3 sm:w-4 sm:h-4" />
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent className="glass-card border-theme shadow-xl text-theme-primary" align="end">
                   <DropdownMenuLabel className="text-theme-muted">My Account</DropdownMenuLabel>
+                  <div className="px-2 py-1">
+                    <p className="text-xs text-theme-muted">Wallet Address:</p>
+                    <p className="text-sm font-mono text-theme-primary break-all">{address}</p>
+                  </div>
                   <DropdownMenuSeparator className="border-theme" />
-                  <DropdownMenuItem onClick={onNavigateToSettings} className={`hover:bg-${accentColor}-500/15 text-theme-primary cursor-pointer`}>
+                  <DropdownMenuItem
+                    onClick={onNavigateToSettings}
+                    className={`hover:bg-${accentColor}-500/15 text-theme-primary cursor-pointer`}
+                  >
                     <div className="flex items-center space-x-2">
                       <div className="w-4 h-4 rounded overflow-hidden flex-shrink-0">
-                        <img src={cronosHeroImage} alt="Cronos Network" className="w-full h-full object-cover" />
+                        <img
+                          src={cronosChain}
+                          alt="Cronos Network"
+                          className="w-full h-full object-cover"
+                        />
                       </div>
                       <div className="flex flex-col">
                         <span className="text-sm">{smartChain.charAt(0).toUpperCase() + smartChain.slice(1)} Network</span>
@@ -229,7 +147,10 @@ export function Header({
                     </div>
                   </DropdownMenuItem>
                   <DropdownMenuSeparator className="border-theme" />
-                  <DropdownMenuItem onClick={() => setShowUsernameModal(true)} className={`hover:bg-${accentColor}-500/15 text-theme-primary`}>
+                  <DropdownMenuItem
+                    onClick={() => setShowUsernameModal(true)}
+                    className={`hover:bg-${accentColor}-500/15 text-theme-primary`}
+                  >
                     <Edit3 className="w-4 h-4 mr-2" />
                     Change Username
                   </DropdownMenuItem>
@@ -238,7 +159,7 @@ export function Header({
                     Profile
                   </DropdownMenuItem>
                   <DropdownMenuItem
-                    onClick={() => disconnect()}
+                    onClick={() => disconnect()}   // ⬅️ wagmi disconnect
                     className="text-red-400 hover:bg-red-500/10"
                   >
                     <LogOut className="w-4 h-4 mr-2" />

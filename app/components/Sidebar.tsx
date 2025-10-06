@@ -37,12 +37,12 @@ export function Sidebar({ activeTab, onTabChange, isOpen, onClose, accentColor =
 
       {/* Sidebar */}
       <aside className={cn(
-        "fixed left-0 top-20 h-[calc(100vh-5rem)] w-64 z-40 transition-transform duration-300 ease-in-out flex flex-col",
+        "fixed left-0 top-0 sm:top-20 h-screen sm:h-[calc(100vh-5rem)] w-64 z-40 transition-transform duration-300 ease-in-out flex flex-col",
         "glass-nav",
         "border-r border-theme shadow-xl",
         isOpen ? "translate-x-0" : "-translate-x-full"
       )}>
-        <nav className="p-6 space-y-2 flex-shrink-0">
+        <nav className="pt-20 sm:pt-6 px-6 pb-6 space-y-2 flex-shrink-0">
           {menuItems.map((item) => {
             const Icon = item.icon;
             const isActive = activeTab === item.id;

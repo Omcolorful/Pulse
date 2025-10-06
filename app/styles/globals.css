@@ -876,13 +876,20 @@ html {
 /* Sticky ticker positioning */
 .sticky-ticker {
   position: fixed;
-  top: 5rem; /* 80px - matches header height */
+  top: 4rem; /* 64px - matches mobile header height */
   left: 0;
   right: 0;
   z-index: 35; /* Lower than sidebar (40) and header (50) */
   transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   width: 100vw;
   height: 3.5rem; /* Fixed height */
+}
+
+/* Desktop positioning */
+@media (min-width: 640px) {
+  .sticky-ticker {
+    top: 5rem; /* 80px - matches desktop header height */
+  }
 }
 
 .sticky-ticker.hidden {
